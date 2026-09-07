@@ -71,6 +71,11 @@ def run_bidirectional_extension_test(repo: Path) -> dict:
     }
 
 
+def skill_composes_ops_herdr(repo: Path) -> bool:
+    text = (repo / "skills" / "pi-intercom" / "SKILL.md").read_text()
+    return "composes:\n  - ops-herdr" in text and "Herdr bridge is the owner" in text
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
@@ -126,12 +131,16 @@ def main() -> int:
     checks["bidirectional_extension_test"] = node
     ok = ok and node["exit_code"] == 0
 
+    checks["skill_composes_ops_herdr"] = skill_composes_ops_herdr(repo)
+    ok = ok and checks["skill_composes_ops_herdr"] is True
+
     report = {
         "schema": "pi_intercom.agentic_eval.pydantic_bidirectional.v1",
         "status": "PASS" if ok else "FAIL",
         "pydantic_validated": checks.get("valid_exchange") is True,
         "adversarial_mismatch_rejected": checks.get("mismatch_rejected") is True,
         "bidirectional_communication_verified": node["exit_code"] == 0,
+        "ops_herdr_composed": checks["skill_composes_ops_herdr"] is True,
         "checks": checks,
     }
     output = Path(args.output)

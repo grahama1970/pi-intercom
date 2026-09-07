@@ -5,6 +5,8 @@ description: |
   delegate tasks, and coordinate work across multiple pi sessions on the same
   machine. Use for planner-worker workflows, cross-session context sharing,
   and real-time collaboration between sessions.
+composes:
+  - ops-herdr
 ---
 
 # Pi Intercom Skill
@@ -158,6 +160,12 @@ intercom({
 
 If a live session already exists in that `cwd`, intercom reuses it. If multiple
 sessions are active there, pass `to` to select one by name or session ID.
+
+When the target is a terminal agent session, include `$ops-herdr` context before
+calling it resolved. The Herdr bridge is the owner for Herdr-only panes and can
+see terminals that the intercom broker roster cannot. Do not tell a project
+agent to use plain `intercom({ action: "list" })` as the only discovery proof for
+Herdr-managed terminal sessions.
 
 ### Pattern 7: Handle Subagent Escalations (Orchestrator Side)
 

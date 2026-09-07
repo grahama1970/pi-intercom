@@ -30,7 +30,8 @@
           "\"status\": \"PASS\"",
           "\"pydantic_validated\": true",
           "\"adversarial_mismatch_rejected\": true",
-          "\"bidirectional_communication_verified\": true"
+          "\"bidirectional_communication_verified\": true",
+          "\"ops_herdr_composed\": true"
         ],
         "artifacts": [
           {
@@ -51,6 +52,11 @@
           {
             "path": "/tmp/pi-intercom-pydantic-bidirectional.json",
             "json_pointer": "/bidirectional_communication_verified",
+            "equals": true
+          },
+          {
+            "path": "/tmp/pi-intercom-pydantic-bidirectional.json",
+            "json_pointer": "/ops_herdr_composed",
             "equals": true
           }
         ]
