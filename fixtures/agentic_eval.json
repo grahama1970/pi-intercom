@@ -61,6 +61,27 @@
           }
         ]
       }
+    },
+    {
+      "name": "immutable-goal-validates",
+      "type": "positive",
+      "real_world": true,
+      "evidence_class": "deterministic",
+      "command": [
+        "uv",
+        "run",
+        "--with",
+        "pydantic",
+        "python3",
+        "../scripts/validate_immutable_goal.py"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "stdout_contains": [
+          "\"status\": \"PASS\"",
+          "\"schema\": \"pi_intercom.immutable_goal.v1\""
+        ]
+      }
     }
   ]
 }
