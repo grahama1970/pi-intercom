@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "skill": "pi-intercom",
+  "trials": 2,
+  "proof_scope": "Pydantic-validated JSON collaboration packets plus bidirectional pi-intercom extension ask/reply behavior.",
+  "claims": {
+    "proves": "A retained eval validates collab question/answer JSON with Pydantic, rejects a mismatched answer, and runs the pi-intercom extension's broker-mediated bidirectional supervisor integration test.",
+    "does_not_prove": "It does not prove every live terminal peer runs the validator before sending, cross-machine delivery, or Herdr routing; those are covered by their owning bridges/evals."
+  },
+  "cases": [
+    {
+      "name": "pydantic-json-bidirectional-extension",
+      "type": "adversarial",
+      "real_world": true,
+      "evidence_class": "adversarial_live_e2e",
+      "command": [
+        "uv",
+        "run",
+        "--with",
+        "pydantic",
+        "python3",
+        "../scripts/eval_pydantic_bidirectional.py",
+        "--output",
+        "/tmp/pi-intercom-pydantic-bidirectional.json"
+      ],
+      "timeout_seconds": 180,
+      "expected": {
+        "exit_code": 0,
+        "stdout_contains": [
+          "\"status\": \"PASS\"",
+          "\"pydantic_validated\": true",
+          "\"adversarial_mismatch_rejected\": true",
+          "\"bidirectional_communication_verified\": true"
+        ],
+        "artifacts": [
+          {
+            "path": "/tmp/pi-intercom-pydantic-bidirectional.json",
+            "json_pointer": "/status",
+            "equals": "PASS"
+          },
+          {
+            "path": "/tmp/pi-intercom-pydantic-bidirectional.json",
+            "json_pointer": "/pydantic_validated",
+            "equals": true
+          },
+          {
+            "path": "/tmp/pi-intercom-pydantic-bidirectional.json",
+            "json_pointer": "/adversarial_mismatch_rejected",
+            "equals": true
+          },
+          {
+            "path": "/tmp/pi-intercom-pydantic-bidirectional.json",
+            "json_pointer": "/bidirectional_communication_verified",
+            "equals": true
+          }
+        ]
+      }
+    }
+  ]
+}
