@@ -4,9 +4,29 @@
   "trials": 2,
   "proof_scope": "Pydantic-validated JSON collaboration packets plus bidirectional pi-intercom extension ask/reply behavior.",
   "claims": {
-    "proves": "A retained eval validates collab question/answer JSON with Pydantic, rejects a mismatched answer, and runs the pi-intercom extension's broker-mediated bidirectional supervisor integration test.",
-    "does_not_prove": "It does not prove every live terminal peer runs the validator before sending, cross-machine delivery, or Herdr routing; those are covered by their owning bridges/evals."
+    "proves": "A retained eval validates collab question/answer JSON with Pydantic, rejects malformed/prose/mismatched packets, runs the pi-intercom extension's broker-mediated bidirectional supervisor integration test, and validates the immutable goal.",
+    "does_not_prove": "It does not prove every live terminal peer runs the validator before sending, cross-machine delivery, or Herdr runtime routing; those are covered by their owning bridges/evals."
   },
+  "capability_claims": [
+    {
+      "id": "pi_intercom.typed_bidirectional_exchange",
+      "description": "pi-intercom can carry a typed question/answer collaboration exchange through the local broker and reject malformed or mismatched collaboration packets.",
+      "criticality": "critical",
+      "evidence_required": {"fault_injected_deterministic": true, "adversarial_live_e2e": true}
+    },
+    {
+      "id": "pi_intercom.ops_herdr_composition",
+      "description": "pi-intercom skill context composes ops-herdr so Herdr-only terminal sessions are discovered through the owning bridge.",
+      "criticality": "critical",
+      "evidence_required": {"adversarial_live_e2e": true}
+    },
+    {
+      "id": "pi_intercom.immutable_goal_valid",
+      "description": "the fork carries a Pydantic-valid immutable goal with a concrete proof command and boundaries.",
+      "criticality": "critical",
+      "evidence_required": {"deterministic": true}
+    }
+  ],
   "cases": [
     {
       "name": "pydantic-json-bidirectional-extension",
@@ -60,7 +80,52 @@
             "equals": true
           }
         ]
-      }
+      },
+      "supports_claims": ["pi_intercom.typed_bidirectional_exchange", "pi_intercom.ops_herdr_composition"],
+      "seams": ["broker_bidirectional_exchange", "ops_herdr_skill_composition"]
+    },
+    {
+      "name": "adversarial-collaboration-packets-rejected",
+      "type": "adversarial",
+      "real_world": true,
+      "evidence_class": "fault_injected_deterministic",
+      "command": [
+        "uv",
+        "run",
+        "--with",
+        "pydantic",
+        "python3",
+        "../scripts/eval_adversarial_packets.py",
+        "--output",
+        "/tmp/pi-intercom-adversarial-packets.json"
+      ],
+      "expected": {
+        "exit_code": 0,
+        "stdout_contains": [
+          "\"status\": \"PASS\"",
+          "\"rejected\": 6",
+          "prose-question-rejected",
+          "answer-extra-field-rejected",
+          "answer-not-allowed-rejected",
+          "question-id-mismatch-rejected",
+          "allowed-answers-mismatch-rejected",
+          "response-schema-mismatch-rejected"
+        ],
+        "artifacts": [
+          {
+            "path": "/tmp/pi-intercom-adversarial-packets.json",
+            "json_pointer": "/status",
+            "equals": "PASS"
+          },
+          {
+            "path": "/tmp/pi-intercom-adversarial-packets.json",
+            "json_pointer": "/rejected",
+            "equals": 6
+          }
+        ]
+      },
+      "supports_claims": ["pi_intercom.typed_bidirectional_exchange"],
+      "seams": ["collaboration_packet_validation"]
     },
     {
       "name": "immutable-goal-validates",
@@ -81,7 +146,9 @@
           "\"status\": \"PASS\"",
           "\"schema\": \"pi_intercom.immutable_goal.v1\""
         ]
-      }
+      },
+      "supports_claims": ["pi_intercom.immutable_goal_valid"],
+      "seams": ["immutable_goal_contract"]
     }
   ]
 }
