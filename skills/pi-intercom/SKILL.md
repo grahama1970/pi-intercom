@@ -167,6 +167,21 @@ see terminals that the intercom broker roster cannot. Do not tell a project
 agent to use plain `intercom({ action: "list" })` as the only discovery proof for
 Herdr-managed terminal sessions.
 
+Discovery and Herdr-side targeting live in the bridge, not in this skill.
+Use `$ops-herdr` `pi-herdr-bridge` to list and resolve terminal targets by
+intercom name, Herdr terminal title, **Herdr tab label** (e.g. a tab named
+`devops`), session-ref value, or pane id:
+
+```bash
+node pi-herdr-bridge/bridge-cli.mjs list          # shows {tab:<label>} for Herdr panes
+node pi-herdr-bridge/bridge-cli.mjs send --to devops --text "handoff ready at <path>"
+```
+
+A tab label like `devops` is not visible in `intercom list` or in a pane's
+terminal title, so a project agent that can only see `π - <cwd>` names must
+resolve it through the bridge. pi-intercom intentionally does not scan Herdr
+tabs itself; that resolver is owned by pi-herdr-bridge.
+
 ### Pattern 7: Handle Subagent Escalations (Orchestrator Side)
 
 When `pi-subagents` spawns a delegated child and supplies child bridge metadata,
