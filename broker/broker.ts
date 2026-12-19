@@ -29,7 +29,11 @@ const PID_PATH = join(INTERCOM_DIR, "broker.pid");
 const PORT_PATH = getBrokerPortFilePath(INTERCOM_DIR);
 const PENDING_ASKS_DIR = join(INTERCOM_DIR, "pending-asks");
 const BROKER_STATE_ID = randomUUID();
-const MAX_SESSIONS = 128;
+// Hundreds of concurrent Pi sessions (battle teams, he_* fleets) must fit; override with PI_INTERCOM_MAX_SESSIONS.
+const MAX_SESSIONS = (() => {
+  const raw = Number.parseInt(process.env.PI_INTERCOM_MAX_SESSIONS ?? "", 10);
+  return Number.isFinite(raw) && raw > 0 ? raw : 1024;
+})();
 const MAX_UNREGISTERED_CONNECTIONS = 32;
 const REGISTRATION_TIMEOUT_MS = 1000;
 const RATE_LIMIT_CAPACITY = 240;
